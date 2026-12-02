@@ -2,6 +2,26 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>
+/* Copia instalada en el PC (file://): si con el botón "Actualizar" se descargó una versión
+   más nueva, se abre esa; si no, esta misma. No necesita internet para abrir. */
+(function(){
+  var MIA='__APP_VERSION__';
+  if(window.__PICT_BASE||location.protocol!=='file:'||MIA.charAt(0)==='_')return;
+  function cmp(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<3;i++){var d=(+a[i]||0)-(+b[i]||0);if(d)return d;}return 0;}
+  try{
+    if(/(^|&)original(=|&|$)/.test(location.search.slice(1)))return;
+    var raw=localStorage.getItem('pict_app_v1');if(!raw)return;
+    var d=JSON.parse(raw);
+    if(!d||typeof d.html!=='string'||cmp(d.v,MIA)<=0){localStorage.removeItem('pict_app_v1');return;}
+    var n=+localStorage.getItem('pict_app_boot')||0;
+    if(n>=2){localStorage.removeItem('pict_app_v1');localStorage.removeItem('pict_app_boot');return;}
+    localStorage.setItem('pict_app_boot',String(n+1));
+    window.__PICT_BASE=MIA;
+    document.write(d.html.replace(/<\/body>\s*<\/html>\s*$/i,'')+'<template>');
+  }catch(e){}
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pingüino Pictogramas</title>
 <meta name="theme-color" content="#F6B800">
@@ -381,6 +401,9 @@ footer.foot{font-family:var(--font-sign)}
 @media (prefers-reduced-motion:reduce){.btn.sign:active{transform:none}}
 .grid2>div{min-width:0}
 .btn.install{background:#16191C;color:#F6B800;border-color:#16191C;margin-left:auto}
+.btn.upd{background:transparent;color:#16191C;border:2px solid #16191C;margin-left:auto;font-family:var(--font-sign);font-weight:700}
+.btn.upd.nueva{background:#16191C;color:#F6B800}
+.btn.upd:disabled{opacity:.6;cursor:wait}
 .seg.lang{background:#fff;padding:0;gap:0;border:2px solid #16191C;border-radius:6px;overflow:hidden}
 .seg.lang button{color:#16191C;border-radius:0;padding:7px 12px;font-family:var(--font-sign);font-weight:700}
 .seg.lang button+button{border-left:2px solid #16191C}
@@ -455,6 +478,7 @@ footer.foot{font-family:var(--font-sign)}
     </div>
    </div>
    <button class="btn install" type="button" id="bInstall" hidden>Instalar aplicación</button>
+   <button class="btn upd" type="button" id="bUpd" hidden title="Descarga la versión más nueva desde internet">&#8635; Actualizar</button>
    <div class="langsel">
     <span>Idioma para el paciente</span>
     <div class="seg lang" role="group" aria-label="Idioma para el paciente" id="langSeg">
@@ -715,11 +739,12 @@ footer.foot{font-family:var(--font-sign)}
   <h2>Acerca</h2>
   <div class="kv">
    <b>Privacidad</b><span>No guarda nombre, RUT ni datos clínicos. La lista de medicamentos vive solo en la pestaña abierta. Lo único que queda en el navegador son las preferencias (idioma, impresora), las frases corregidas y las pautas guardadas.</span>
+   <b>Versión</b><span><span id="acVer"></span> <button class="btn ghost" type="button" id="bVolver" hidden>Volver a la versión instalada</button></span>
    <b>Catálogo</b><span id="acCat"></span>
    <b>Sugerencias</b><span>Cuando eliges un medicamento del catálogo, la herramienta propone pictogramas a partir de las pautas de administración, manipulación y conservación del Compendio, y muestra la fuente. La comida, “tragar entero” y “refrigerador” se marcan solas; alcohol, sueño y sol solo se proponen. Revisa siempre antes de imprimir.</span>
    <b>Horario por comidas</b><span>Cada medicamento se indica por momentos del día (mañana, mediodía, tarde, noche) o por comidas (ayunas, desayuno, almuerzo, once, cena), cada una con su pictograma. La etiqueta y la pantalla muestran solo las que tienen dosis; la hoja junta las columnas en orden del día.</span>
    <b>Leer la receta</b><span>Reconoce reglas fijas: cantidad y unidad (1 comp, ½, 5 ml), “c/8 h”, “c/12 h”, “c/24 h”, “2 veces al día”, esquemas tipo 1-0-1, momentos (mañana, almuerzo, once, noche, al acostarse), duración (por 7 días, 1 mes, permanente), comida (con las comidas, en ayunas) y SOS. Siempre muestra lo que entendió para que lo revises.</span>
-   <b>Código QR</b><span>Modo texto: el celular muestra la indicación escrita, sin internet. Modo enlace: abre esta misma herramienta publicada (Netlify) en modo visor, con pictogramas y voz; la pauta va dentro del enlace, sin nombre del paciente.</span>
+   <b>Código QR</b><span>Modo texto: el celular muestra la indicación escrita, sin internet. Modo enlace: abre la herramienta publicada en internet en modo visor, con pictogramas y voz; la pauta va dentro del enlace, sin nombre del paciente.</span>
    <b>Figuras</b><span>Cada medicamento de la lista recibe una figura (círculo, estrella, triángulo…) que sale en su etiqueta y en la hoja. Quien no lee relaciona la caja con su fila de la hoja por la figura. Se cambia tocando la figura en la lista.</span>
    <b>Pautas guardadas</b><span>Solo guardan la indicación (medicamento, dosis, cuidados). Se exportan a un archivo para llevarlas a otro PC.</span>
    <b>Voz</b><span>Solo en el visor que abre el código QR: el botón “Escuchar” lee la indicación con la voz del teléfono, si el teléfono tiene voz para ese idioma.</span>
@@ -760,7 +785,8 @@ footer.foot{font-family:var(--font-sign)}
 (function(){
 'use strict';
 var CAT=/*__CATALOG__*/null;
-var VERSION='2.3.1';
+var VERSION='2.4.0';
+var OFICIAL='https://carrascocisternaf-alt.github.io/pinguino-pictogramas/';
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
@@ -1955,7 +1981,7 @@ function unpackLink(str){
   return it;
 }
 /* publicada en internet: si no se escribió dirección, usa la propia */
-function qrBaseUrl(){return CFG.qrBase||(location.protocol==='https:'?location.origin+location.pathname:'');}
+function qrBaseUrl(){return CFG.qrBase||(location.protocol==='https:'?location.origin+location.pathname:OFICIAL);}
 function qrMode(){return CFG.qrMode==='enlace'&&qrBaseUrl()?'enlace':(CFG.qrMode==='no'||!CFG.qrMode?'no':'texto');}
 function qrContent(items,forLabel){
   var mode=qrMode();if(mode==='no')return '';
@@ -2225,6 +2251,32 @@ init();
         w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Hay una versión nueva: cierra y vuelve a abrir Pictogramas para usarla.');});});
     }).catch(function(){});
   }
+})();
+/* ---- copia instalada en el PC: botón Actualizar (toma la versión nueva del link) ---- */
+(function(){
+  try{localStorage.removeItem('pict_app_boot');}catch(e){}
+  var base=window.__PICT_BASE,btn=$('bUpd');
+  $('acVer').textContent=VERSION+(base?' (actualizada; la instalada desde el pendrive es '+base+')':location.protocol==='file:'?' (instalada en este PC)':'');
+  if(base){$('bVolver').hidden=false;$('bVolver').onclick=function(){try{localStorage.removeItem('pict_app_v1');}catch(e){}location.reload();};}
+  if(location.protocol!=='file:'||window.__VIS)return;
+  function cmp(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<3;i++){var d=(+a[i]||0)-(+b[i]||0);if(d)return d;}return 0;}
+  btn.hidden=false;
+  if(window.fetch)fetch(OFICIAL+'version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+    if(j&&cmp(j.version,VERSION)>0){btn.innerHTML='&#8635; Actualizar a '+esc(j.version);btn.classList.add('nueva');}
+  }).catch(function(){});
+  btn.onclick=function(){
+    if(!window.fetch){toast('Este navegador no permite actualizar. Usa el pendrive.');return;}
+    btn.disabled=true;var txt=btn.innerHTML;btn.textContent='Descargando…';
+    function fin(msg){btn.disabled=false;btn.innerHTML=txt;if(msg)toast(msg);}
+    fetch(OFICIAL+'Pinguino_Pictogramas.html?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('http');return r.text();}).then(function(h){
+      var m=/var VERSION='([^']+)'/.exec(h);
+      if(!m||h.indexOf('pict_app_v1')<0||!/<\/html>\s*$/i.test(h)||h.length<100000)return fin('La descarga llegó incompleta. Intenta de nuevo.');
+      if(cmp(m[1],VERSION)<=0)return fin('Ya tienes la versión más nueva ('+VERSION+').');
+      try{localStorage.setItem('pict_app_v1',JSON.stringify({v:m[1],fecha:new Date().toISOString(),html:h}));}
+      catch(e){return fin('No hay espacio en el navegador para guardar la actualización. Usa el pendrive.');}
+      btn.textContent='Abriendo '+m[1]+'…';setTimeout(function(){location.reload();},400);
+    }).catch(function(){fin('Sin conexión a internet. Sigues usando la versión '+VERSION+'.');});
+  };
 })();
 })();
 </script>

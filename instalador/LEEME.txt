@@ -3,17 +3,15 @@ PINGÜINO PICTOGRAMAS - INSTALACIÓN DESDE PENDRIVE
 
 1. Abre esta carpeta desde el pendrive (o cópiala al computador).
 2. Doble clic en "Instalar Pictogramas".
-3. Cuando pregunte "¿Abrir Pictogramas ahora?", responde S.
 
-Quedan dos íconos en el Escritorio y en el menú Inicio:
+Queda el ícono "Pictogramas" en el Escritorio y en el menú Inicio.
 
-  Pictogramas                 Se ACTUALIZA SOLA cada vez que hay una versión
-                              nueva. Necesita internet la primera vez; después
-                              funciona también sin conexión.
-
-  Pictogramas (sin internet)  Copia de respaldo de la versión del pendrive,
-                              para un PC que nunca tuvo internet.
-
+- Abre siempre, con o sin internet: la herramienta queda instalada en el PC.
+- ACTUALIZAR: botón "Actualizar" arriba a la derecha. Descarga la versión
+  nueva desde internet (solo en ese momento) y la deja guardada en el PC.
+  Cuando hay una versión nueva, el botón cambia a "Actualizar a X.X.X".
+- Si algo falla con una versión descargada: Ajustes > Acerca >
+  "Volver a la versión instalada".
 - No necesita permisos de administrador.
 - Se abre en una ventana propia de Microsoft Edge (viene con Windows).
 - Para QUITAR: doble clic en "Desinstalar Pictogramas".
@@ -21,7 +19,6 @@ Quedan dos íconos en el Escritorio y en el menú Inicio:
 Si Windows muestra "Windows protegió su PC": toca "Más información" y
 luego "Ejecutar de todas formas".
 
-Las pautas guardadas y ajustes son distintos en cada ícono. Para pasar
-pautas de uno a otro: "Exportar" en uno e "Importar" en el otro.
+Instalar de nuevo desde el pendrive no borra las pautas guardadas.
 
 No guarda datos de pacientes.

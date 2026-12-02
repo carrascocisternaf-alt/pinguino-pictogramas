@@ -7,8 +7,6 @@ echo   Pinguino Pictogramas - instalacion
 echo   ----------------------------------
 echo.
 
-rem Version en linea: se actualiza sola y funciona sin internet despues de abrirla una vez
-set "URL=https://carrascocisternaf-alt.github.io/pinguino-pictogramas/"
 set "SRC=%~dp0app"
 set "DEST=%LOCALAPPDATA%\PinguinoPictogramas"
 
@@ -18,7 +16,7 @@ if not exist "%SRC%\Pinguino_Pictogramas.html" (
   goto fin
 )
 
-rem Copia local de respaldo, para un PC sin internet
+rem La herramienta queda instalada en este PC: abre siempre, con o sin internet
 if not exist "%DEST%" mkdir "%DEST%"
 copy /Y "%SRC%\Pinguino_Pictogramas.html" "%DEST%\" >nul
 if errorlevel 1 (
@@ -27,42 +25,43 @@ if errorlevel 1 (
 )
 copy /Y "%SRC%\pictogramas.ico" "%DEST%\" >nul
 copy /Y "%SRC%\Abrir Pictogramas.cmd" "%DEST%\" >nul
-copy /Y "%SRC%\Abrir Pictogramas sin internet.cmd" "%DEST%\" >nul
+del /Q "%DEST%\Abrir Pictogramas sin internet.cmd" 2>nul
+
+rem Quita los iconos de la instalacion anterior
+for %%D in ("%USERPROFILE%\Desktop" "%USERPROFILE%\Escritorio" "%OneDrive%\Desktop" "%OneDrive%\Escritorio" "%APPDATA%\Microsoft\Windows\Start Menu\Programs") do (
+  del /Q "%%~D\Pictogramas (sin internet).lnk" 2>nul
+  del /Q "%%~D\Abrir Pictogramas sin internet.cmd" 2>nul
+)
 
 rem Edge viene con Windows 10 y 11: abre la herramienta en su propia ventana
 set "EDGE=%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe"
 if not exist "%EDGE%" set "EDGE=%ProgramFiles%\Microsoft\Edge\Application\msedge.exe"
 if not exist "%EDGE%" set "EDGE="
 
-rem Accesos directos con icono en el Escritorio y en el menu Inicio:
-rem   "Pictogramas"                -> version en linea (se actualiza sola)
-rem   "Pictogramas (sin internet)" -> copia local de respaldo
+rem Acceso directo "Pictogramas" con icono en el Escritorio y en el menu Inicio
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$s=New-Object -ComObject WScript.Shell; $q=[char]34; $ico=Join-Path $env:DEST 'pictogramas.ico';" ^
-  "$html=Join-Path $env:DEST 'Pinguino_Pictogramas.html'; $local='file:///'+($html -replace '\\','/');" ^
+  "$html=Join-Path $env:DEST 'Pinguino_Pictogramas.html'; $url='file:///'+(($html -replace '\\','/') -replace ' ','%%20');" ^
   "foreach($d in @([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('Programs'))){" ^
-  "  foreach($par in @(@('Pictogramas',$env:URL),@('Pictogramas (sin internet)',$local))){" ^
-  "    $l=$s.CreateShortcut((Join-Path $d ($par[0]+'.lnk')));" ^
-  "    if($env:EDGE){$l.TargetPath=$env:EDGE; $l.Arguments='--app='+$q+$par[1]+$q}" ^
-  "    else{$l.TargetPath=$env:ComSpec; $l.Arguments='/c start '+$q+$q+' '+$q+$par[1]+$q; $l.WindowStyle=7};" ^
-  "    $l.IconLocation=$ico; $l.WorkingDirectory=$env:DEST; $l.Description='Pinguino Pictogramas'; $l.Save() } }" >nul 2>&1
+  "  Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $d 'Pictogramas (sin internet).lnk');" ^
+  "  $l=$s.CreateShortcut((Join-Path $d 'Pictogramas.lnk'));" ^
+  "  if($env:EDGE){$l.TargetPath=$env:EDGE; $l.Arguments='--app='+$q+$url+$q}" ^
+  "  else{$l.TargetPath=$html; $l.Arguments=''};" ^
+  "  $l.IconLocation=$ico; $l.WorkingDirectory=$env:DEST; $l.Description='Pinguino Pictogramas'; $l.Save() }" >nul 2>&1
 
 if errorlevel 1 (
-  rem Si PowerShell esta bloqueado, deja archivos para abrirla desde el Escritorio
-  for %%D in ("%USERPROFILE%\Desktop" "%USERPROFILE%\Escritorio" "%OneDrive%\Desktop" "%OneDrive%\Escritorio") do if exist "%%~D" (
-    copy /Y "%SRC%\Abrir Pictogramas.cmd" "%%~D\" >nul 2>&1
-    copy /Y "%SRC%\Abrir Pictogramas sin internet.cmd" "%%~D\" >nul 2>&1
-  )
+  rem Si PowerShell esta bloqueado, deja un archivo para abrirla desde el Escritorio
+  for %%D in ("%USERPROFILE%\Desktop" "%USERPROFILE%\Escritorio" "%OneDrive%\Desktop" "%OneDrive%\Escritorio") do if exist "%%~D" copy /Y "%SRC%\Abrir Pictogramas.cmd" "%%~D\" >nul 2>&1
   echo   Instalada. En el Escritorio quedo "Abrir Pictogramas".
 ) else (
   echo   Instalada. En el Escritorio y en el menu Inicio quedo el icono "Pictogramas".
 )
 echo.
-echo   - "Pictogramas" se actualiza sola cada vez que hay una version nueva.
-echo     Necesita internet la primera vez; despues funciona tambien sin conexion.
-echo   - "Pictogramas (sin internet)" es una copia de respaldo de esta version.
+echo   - Abre siempre, con o sin internet.
+echo   - Para pasar a una version nueva: boton "Actualizar" arriba a la derecha
+echo     (necesita internet solo en ese momento).
 echo.
-choice /C SN /N /M "  Abrir Pictogramas ahora? (recomendado, la deja lista sin conexion) (S/N) "
+choice /C SN /N /M "  Abrir Pictogramas ahora? (S/N) "
 if errorlevel 2 goto fin
 call "%DEST%\Abrir Pictogramas.cmd"
 

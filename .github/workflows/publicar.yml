@@ -39,6 +39,7 @@ jobs:
           pip install playwright==1.48.0
           python -m playwright install --with-deps chromium
           python tests/smoke.py
+          python tests/actualizar.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

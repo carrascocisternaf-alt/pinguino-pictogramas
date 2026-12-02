@@ -1,5 +1,13 @@
 # Cambios
 
+## 2.4.0 — 2026-12-02
+- La copia **instalada en el PC** es la base: el ícono *Pictogramas* abre siempre, con o sin internet.
+- Botón **Actualizar** arriba a la derecha (solo en la copia instalada): descarga la versión nueva desde el link publicado y la deja guardada en el PC. Avisa con *Actualizar a X.X.X* cuando hay una nueva.
+- Ajustes › Acerca muestra la versión en uso y permite **Volver a la versión instalada**. Si una versión descargada no logra abrir, a la tercera vuelve sola a la instalada.
+- Si se instala desde el pendrive una versión más nueva que la descargada, se usa la del pendrive.
+- El instalador deja un solo ícono, *Pictogramas*, y quita los de la instalación anterior.
+- El QR en modo enlace de la copia instalada apunta a la versión publicada.
+
 ## Instalador 2026-11-06
 - El ícono **Pictogramas** del instalador de pendrive ahora abre la versión publicada en una ventana de Edge: se actualiza sola y funciona sin conexión después de abrirla una vez.
 - Nuevo ícono **Pictogramas (sin internet)** con la copia local de respaldo.

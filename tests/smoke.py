@@ -83,7 +83,7 @@ async def main():
         if await pg.evaluate("()=>__PICT.ARS.length") != n: fallas.append("no abre sin conexión")
         # no guarda la lista de pacientes en el navegador
         claves = await pg.evaluate("()=>Object.keys(localStorage)")
-        raras = [k for k in claves if k not in ("pict_cfg_v1", "pict_textos_v1", "pict_pautas_v1", "pict_lotes_v1")]
+        raras = [k for k in claves if k not in ("pict_cfg_v1", "pict_textos_v1", "pict_pautas_v1", "pict_lotes_v1", "pict_app_v1", "pict_app_boot")]
         if raras: fallas.append(f"claves inesperadas en el navegador: {raras}")
         if errs: fallas.append(f"errores de JavaScript: {errs}")
         await b.close()
