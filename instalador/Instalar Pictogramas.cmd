@@ -7,6 +7,8 @@ echo   Pinguino Pictogramas - instalacion
 echo   ----------------------------------
 echo.
 
+rem Datos del establecimiento que se cargan al abrir por primera vez (vacio = version generica)
+set "PERFIL="
 set "SRC=%~dp0app"
 set "DEST=%LOCALAPPDATA%\PinguinoPictogramas"
 
@@ -45,7 +47,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "foreach($d in @([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('Programs'))){" ^
   "  Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $d 'Pictogramas (sin internet).lnk');" ^
   "  $l=$s.CreateShortcut((Join-Path $d 'Pictogramas.lnk'));" ^
-  "  if($env:EDGE){$l.TargetPath=$env:EDGE; $l.Arguments='--app='+$q+$url+$q}" ^
+  "  if($env:EDGE){$l.TargetPath=$env:EDGE; $l.Arguments='--app='+$q+$url+$env:PERFIL+$q}" ^
   "  else{$l.TargetPath=$html; $l.Arguments=''};" ^
   "  $l.IconLocation=$ico; $l.WorkingDirectory=$env:DEST; $l.Description='Pinguino Pictogramas'; $l.Save() }" >nul 2>&1
 

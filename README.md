@@ -7,7 +7,7 @@ Parte del Ecosistema Pingüino APS · CESFAM Limache Viejo, DESAM Limache.
 ## Usar
 
 - **En línea e instalable:** la versión publicada en GitHub Pages se instala desde Edge o Chrome con el botón *Instalar aplicación*. Después funciona sin internet.
-- **Desde un pendrive:** `dist/Pictogramas_pendrive.zip` (también en la web publicada). Se descomprime, doble clic en *Instalar Pictogramas* y queda el ícono **Pictogramas** en el Escritorio: abre la copia instalada en el PC, sin internet. El botón **Actualizar** de arriba descarga la versión nueva desde el link publicado cuando hay conexión. No necesita administrador.
+- **Desde un pendrive:** `dist/Pictogramas_pendrive.zip` (también en la web publicada). Se descomprime, doble clic en *Instalar Pictogramas* y queda el ícono **Pictogramas** en el Escritorio: abre la copia instalada en el PC, sin internet. El botón **Actualizar** de arriba descarga la versión nueva desde el link publicado cuando hay conexión. No necesita administrador. `Pictogramas_pendrive.zip` es la versión genérica (sin datos de ningún establecimiento); `Pictogramas_pendrive_Limache.zip` deja precargados el encabezado y Lotes del CESFAM Limache Viejo.
 - **Sin instalar:** `dist/Pinguino_Pictogramas.html` funciona abriéndolo directamente (doble clic), también en Firefox.
 
 ## Qué hace

@@ -81,6 +81,22 @@ async def main():
         await ctx.set_offline(True)
         await pg.reload()
         if await pg.evaluate("()=>__PICT.ARS.length") != n: fallas.append("no abre sin conexión")
+        # establecimiento: genérico sin datos precargados; perfil del instalador se aplica una vez y queda editable
+        await ctx.set_offline(False)
+        await pg.goto(f"http://127.0.0.1:{PORT}/index.html?est=CESFAM+PRUEBA&dir=CALLE+1%2C+FONO+2&lotes=")
+        await pg.wait_for_timeout(300)
+        e = await pg.evaluate("""()=>{document.querySelector('[data-tab=emer]').click();
+            const r={url:location.search,e:document.getElementById('eEst').value,c:document.getElementById('cEst').value};
+            const i=document.getElementById('eEst');i.value='OTRO CENTRO';i.dispatchEvent(new Event('input'));
+            r.c2=document.getElementById('cEst').value;r.tk=__PICT.ticketHTML();return r;}""")
+        if e["url"] or e["e"] != "CESFAM PRUEBA" or e["c"] != "CESFAM PRUEBA": fallas.append(f"perfil del instalador: {e}")
+        if e["c2"] != "OTRO CENTRO" or "OTRO CENTRO" not in e["tk"]: fallas.append("establecimiento no se edita desde la etiqueta tipo AVIS")
+        await pg.goto(f"http://127.0.0.1:{PORT}/index.html?est=NO+DEBE")
+        if await pg.evaluate("()=>JSON.parse(localStorage.getItem('pict_cfg_v1')).est") != "OTRO CENTRO": fallas.append("el perfil pisó lo editado")
+        await pg.evaluate("()=>{const c=JSON.parse(localStorage.getItem('pict_cfg_v1'));delete c.est;delete c.dir;delete c.perfil;localStorage.setItem('pict_cfg_v1',JSON.stringify(c));}")
+        await pg.goto(f"http://127.0.0.1:{PORT}/")
+        tk = await pg.evaluate("()=>__PICT.ticketHTML()")
+        if "LIMACHE" in tk.upper() or "NOMBRE DEL ESTABLECIMIENTO" not in tk: fallas.append("la versión genérica trae establecimiento precargado")
         # no guarda la lista de pacientes en el navegador
         claves = await pg.evaluate("()=>Object.keys(localStorage)")
         raras = [k for k in claves if k not in ("pict_cfg_v1", "pict_textos_v1", "pict_pautas_v1", "pict_lotes_v1", "pict_app_v1", "pict_app_boot")]

@@ -430,6 +430,7 @@ footer.foot{font-family:var(--font-sign)}
 .tk-pr{text-align:right;font-size:7pt;line-height:1.2;align-self:flex-end;max-width:60mm}
 .tk-pr b{display:block;font-size:8pt;font-weight:700;overflow-wrap:anywhere}
 .tk-empty{color:#999}
+@media print{.tk-empty{visibility:hidden}}
 .lotchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .lotchip{display:inline-flex;flex-direction:column;align-items:flex-start;border:2px solid var(--line);background:var(--card);border-radius:6px;padding:4px 10px;cursor:pointer;font-family:var(--font-sign);line-height:1.15;color:var(--ink)}
 .lotchip b{font-size:.95rem}
@@ -614,7 +615,14 @@ footer.foot{font-family:var(--font-sign)}
  <div>
   <div class="card">
    <h2>Etiqueta tipo AVIS</h2>
-   <p class="sub">Para cuando AVIS no permite rebajar. Imprime el mismo ticket de dispensación en la etiqueta de 10 × 7 cm. Nada de lo que escribas se guarda: al cerrar la pestaña o tocar “Nuevo paciente” se borra.</p>
+   <p class="sub">Para cuando AVIS no permite rebajar. Imprime el mismo ticket de dispensación en la etiqueta de 10 × 7 cm. Nada de lo que escribas del paciente se guarda: al cerrar la pestaña o tocar “Nuevo paciente” se borra.</p>
+   <h3>Establecimiento <span class="small">(se escribe una vez; queda guardado en este PC)</span></h3>
+   <div class="row">
+    <label class="fld grow"><span>Nombre del establecimiento</span><input id="eEst" type="text" maxlength="60" autocomplete="off" placeholder="Ej: CESFAM …"></label>
+   </div>
+   <div class="row" style="margin-top:8px">
+    <label class="fld grow"><span>Dirección y teléfono</span><input id="eDir" type="text" maxlength="80" autocomplete="off" placeholder="Ej: Calle …, comuna, teléfono"></label>
+   </div>
    <h3>Paciente</h3>
    <div class="row">
     <label class="fld grow"><span>Nombre</span><input id="eNom" type="text" maxlength="70" autocomplete="off"></label>
@@ -701,7 +709,7 @@ footer.foot{font-family:var(--font-sign)}
  </div>
  <div class="card">
   <h2>Establecimiento</h2>
-  <p class="sub">Encabezado de la etiqueta tipo AVIS.</p>
+  <p class="sub">Encabezado de la etiqueta tipo AVIS. Es el mismo dato que se edita en esa pestaña.</p>
   <div class="row">
    <label class="fld grow"><span>Nombre</span><input id="cEst" type="text" maxlength="60"></label>
    <label class="fld grow"><span>Dirección y teléfono</span><input id="cDir" type="text" maxlength="80"></label>
@@ -785,7 +793,7 @@ footer.foot{font-family:var(--font-sign)}
 (function(){
 'use strict';
 var CAT=/*__CATALOG__*/null;
-var VERSION='2.4.0';
+var VERSION='2.5.0';
 var OFICIAL='https://carrascocisternaf-alt.github.io/pinguino-pictogramas/';
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -2018,13 +2026,13 @@ function readVisor(){
 /* =====================================================================
    LOTES (lee el inventario publicado por Pingüino Lotes; no envía nada)
    ===================================================================== */
-var LOTES_DEF='https://lotes-bodega-botiquin-cesfam-limache.netlify.app/api/inventario';
 var LOT={data:LS.get('pict_lotes_v1',null),online:false,err:''};
-function lotesUrl(){var u=(CFG.lotesUrl||'').trim();if(!u)return LOTES_DEF;u=u.replace(/\/+$/,'');return /\/api\/inventario$/.test(u)?u:u+'/api/inventario';}
+function lotesUrl(){var u=(CFG.lotesUrl||'').trim();if(!u)return '';u=u.replace(/\/+$/,'');return /\/api\/inventario$/.test(u)?u:u+'/api/inventario';}
 function mmYYYY(iso){if(!iso)return '—';var m=String(iso).match(/^(\d{4})-(\d{2})/);return m?m[2]+'/'+m[1]:String(iso);}
 function setLotes(d){if(d&&d.meta&&Array.isArray(d.items)){d.items.forEach(function(x){x._n=norm(x.n);});LOT.data=d;}}
 setLotes(LOT.data);
 function loadLotes(manual){
+  if(!lotesUrl()){LOT.online=false;LOT.err='';if(manual)toast('Escribe primero la dirección de Lotes.');renderLotStat();renderLotChips();return Promise.resolve();}
   var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort();},9000);
   return fetch(lotesUrl(),{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){
     if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
@@ -2039,7 +2047,8 @@ function loadLotes(manual){
 function fmtDT(iso){try{var d=new Date(iso);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}catch(e){return '';}}
 function renderLotStat(){
   var m=LOT.data&&LOT.data.meta,t;
-  if(!m)t=LOT.err?'Sin conexión con Lotes y sin copia guardada.':'Buscando inventario en Lotes…';
+  if(!m&&!lotesUrl())t='Sin conexión a Lotes: escribe la dirección de tu Pingüino Lotes para traer lotes y vencimientos. Sin ella, el lote se escribe a mano.';
+  else if(!m)t=LOT.err?'Sin conexión con Lotes y sin copia guardada.':'Buscando inventario en Lotes…';
   else t='Inventario cargado en Lotes el '+fmtDT(m.cargado)+(LOT.online?'':' (copia guardada, sin conexión)');
   $('lotStat').textContent=m?'· '+(LOT.online?'Lotes ':'copia de Lotes ')+fmtDT(m.cargado):'';
   $('cLotesStat').textContent=t;
@@ -2085,7 +2094,7 @@ function renderLotChips(){
   el.innerHTML=arts.length?lotChipsHTML(arts,it.lote,'data-lot'):(LOT.data?'<span class="small">No encontré este medicamento en Lotes. Escribe el lote a mano.</span>':'');
 }
 function bindLotes(){
-  $('cLotes').value=CFG.lotesUrl||'';$('cLotes').placeholder=LOTES_DEF.replace('/api/inventario','');
+  $('cLotes').value=CFG.lotesUrl||'';$('cLotes').placeholder='https://tu-lotes.netlify.app';
   $('cLotes').addEventListener('change',function(){CFG.lotesUrl=this.value.trim();saveCfg();loadLotes(true);});
   $('bLotes').onclick=function(){loadLotes(true);};
   $('lotChips').addEventListener('click',function(e){var b=e.target.closest('[data-lot]');if(!b)return;var p=b.dataset.lot.split('|');
@@ -2106,7 +2115,6 @@ function renderELotChips(){
 /* =====================================================================
    TICKET DE EMERGENCIA (mismo formato que AVIS). No se guarda nada del paciente.
    ===================================================================== */
-var EST_DEF={est:'CENTRO DE SALUD FAMILIAR LIMACHE VIEJO',dir:'CALLE ANDRÉS BELLO 511, LIMACHE, 332294900'};
 function fmtFecha(iso){if(!iso)return '';var p=iso.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
 function rutLimpio(r){return String(r||'').toUpperCase().replace(/[^0-9K]/g,'');}
 function rutDV(cuerpo){var s=0,m=2;for(var i=cuerpo.length-1;i>=0;i--){s+=(+cuerpo[i])*m;m=m===7?2:m+1;}var d=11-s%11;return d===11?'0':d===10?'K':String(d);}
@@ -2117,13 +2125,13 @@ var VIA_BY_FORM={comp:'Oral',caps:'Oral',jarabe:'Oral',gotas:'Oral',sobre:'Oral'
 var EM={forma:'comp',catId:''};
 function emVal(id){return $(id).value.trim();}
 function ticketHTML(){
-  var est=CFG.est||EST_DEF.est,dir=CFG.dir||EST_DEF.dir;
+  var est=(CFG.est||'').toUpperCase(),dir=(CFG.dir||'').toUpperCase();
   var nom=emVal('eNom').toUpperCase(),rut=rutFormato(emVal('eRut')),med=emVal('eMedTxt').toUpperCase(),ind=emVal('eInd');
   var ph=function(t,ph){return t?esc(t):'<span class="tk-empty">'+ph+'</span>';};
   var lote=emVal('eLote'),vto=fmtFecha($('eVto').value);
   return '<div class="lbl tk"><div class="tk-fr">'+
-    '<div><div class="tk-hd"><span>'+esc(est)+'</span><span>Fec. entrega:'+esc(fmtFecha($('eFec').value))+'</span></div>'+
-    '<div class="tk-ad">'+esc(dir)+'</div></div>'+
+    '<div><div class="tk-hd"><span>'+ph(est,'NOMBRE DEL ESTABLECIMIENTO')+'</span><span>Fec. entrega:'+esc(fmtFecha($('eFec').value))+'</span></div>'+
+    '<div class="tk-ad">'+ph(dir,'DIRECCIÓN Y TELÉFONO')+'</div></div>'+
     '<div><div class="tk-pac">'+ph(nom,'NOMBRE DEL PACIENTE')+'</div>'+
     '<div class="tk-rut">'+ph(rut,'RUT')+'</div></div>'+
     '<div class="tk-med" style="font-size:'+fitLines(med||'MEDICAMENTO',93,12,15,8,true,1.1)+'pt">'+ph(med,'MEDICAMENTO')+'</div>'+
@@ -2160,9 +2168,11 @@ function renderTicket(){
 function emClearMed(){if($('eLotChips'))$('eLotChips').innerHTML='';['eMed','eMedTxt','eInd','eVia','eLote'].forEach(function(id){$(id).value='';});$('eCant').value='1';$('eVto').value='';$('ePict').checked=false;EM={forma:'comp',catId:''};}
 function emToday(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function bindEmer(){
-  $('cEst').value=CFG.est||EST_DEF.est;$('cDir').value=CFG.dir||EST_DEF.dir;
-  $('cEst').addEventListener('input',function(){CFG.est=this.value.trim();saveCfg();});
-  $('cDir').addEventListener('input',function(){CFG.dir=this.value.trim();saveCfg();});
+  /* establecimiento: se edita aquí o en Ajustes (mismo dato), queda guardado en este PC */
+  function syncEst(){$('cEst').value=$('eEst').value=CFG.est||'';$('cDir').value=$('eDir').value=CFG.dir||'';}
+  syncEst();
+  [['cEst','est'],['eEst','est'],['cDir','dir'],['eDir','dir']].forEach(function(p){
+    $(p[0]).addEventListener('input',function(){CFG[p[1]]=this.value.trim();saveCfg();var o={cEst:'eEst',eEst:'cEst',cDir:'eDir',eDir:'cDir'}[p[0]];$(o).value=this.value;renderTicket();});});
   $('eFec').value=emToday();
   ['eNom','eRut','ePres','eFec','eMedTxt','eInd','eCant','eVia','eLote','eVto','ePict'].forEach(function(id){$(id).addEventListener('input',renderTicket);$(id).addEventListener('change',renderTicket);});
   $('eRut').addEventListener('blur',function(){if(this.value.trim())this.value=rutFormato(this.value);renderTicket();});
@@ -2214,7 +2224,21 @@ function setLang(pl,dual){
   refreshAll();
 }
 function refreshAll(){renderForm();renderList();if(!$('tab-hoja').hidden)renderHoja();}
+function aplicarPerfil(){
+  try{
+    var q=new URLSearchParams(location.search);if(!q.has('est')&&!q.has('dir')&&!q.has('lotes'))return;
+    if(!CFG.perfil){
+      if(q.get('est')&&!CFG.est)CFG.est=q.get('est');
+      if(q.get('dir')&&!CFG.dir)CFG.dir=q.get('dir');
+      if(q.get('lotes')&&!CFG.lotesUrl)CFG.lotesUrl=q.get('lotes');
+      CFG.perfil=1;saveCfg();
+    }
+    ['est','dir','lotes'].forEach(function(k){q.delete(k);});
+    var r=q.toString();history.replaceState(null,'',location.pathname+(r?'?'+r:'')+location.hash);
+  }catch(e){}
+}
 function init(){
+  aplicarPerfil();
   $('dayline').innerHTML=FR_DIA.map(function(fr){return '<span class="dl-i">'+icon(fr.ic)+'<span>'+esc(T(fr.id,'es',true))+'</span></span>';}).join('<span class="dl-l"></span>');
   bindForm();bindList();bindHoja();bindShow();bindFras();bindEmer();bindLotes();
   document.querySelector('nav.tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab);});

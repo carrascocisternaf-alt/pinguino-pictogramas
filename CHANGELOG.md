@@ -1,5 +1,10 @@
 # Cambios
 
+## 2.5.0 — 2026-12-02
+- **Versión genérica para cualquier establecimiento:** la etiqueta tipo AVIS ya no trae nombre, dirección ni teléfono precargados. Se escriben una vez en la misma pestaña (o en Ajustes) y quedan guardados en ese PC.
+- Pingüino Lotes sin dirección precargada: cada establecimiento pone la suya; sin ella, el lote se escribe a mano.
+- Dos instaladores: `Pictogramas_pendrive.zip` (genérico, en blanco) y `Pictogramas_pendrive_Limache.zip` (carga los datos del CESFAM Limache Viejo y su Lotes la primera vez que se abre; quedan editables).
+
 ## 2.4.0 — 2026-12-02
 - La copia **instalada en el PC** es la base: el ícono *Pictogramas* abre siempre, con o sin internet.
 - Botón **Actualizar** arriba a la derecha (solo en la copia instalada): descarga la versión nueva desde el link publicado y la deja guardada en el PC. Avisa con *Actualizar a X.X.X* cuando hay una nueva.

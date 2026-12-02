@@ -33,11 +33,26 @@ pub = re.sub(r'<link rel="icon" href="data:image/svg\+xml[^"]*">',
 (DIST / ".nojekyll").write_text("")
 # lo consulta el botón "Actualizar" de la copia instalada en los PC
 (DIST / "version.json").write_text(json.dumps({"version": version}), encoding="utf-8")
-# carpeta para pendrive: doble clic en "Instalar Pictogramas" (Windows, sin administrador)
-PEN = DIST / "Pictogramas_pendrive"
-shutil.copytree(ROOT / "instalador", PEN)
-(PEN / "app" / "Pinguino_Pictogramas.html").write_text(out, encoding="utf-8")
-(PEN / "VERSION.txt").write_text("Pingüino Pictogramas " + version + "\r\n", encoding="utf-8")
-shutil.make_archive(str(DIST / "Pictogramas_pendrive"), "zip", DIST, "Pictogramas_pendrive")
-shutil.rmtree(PEN)
+# carpetas para pendrive: doble clic en "Instalar Pictogramas" (Windows, sin administrador).
+# La genérica no trae datos de ningún establecimiento; las con perfil los cargan la primera vez
+# que se abre (quedan editables en la etiqueta tipo AVIS y en Ajustes).
+from urllib.parse import urlencode
+PERFILES = {
+    "": {},
+    "_Limache": {"est": "CENTRO DE SALUD FAMILIAR LIMACHE VIEJO",
+                 "dir": "CALLE ANDRÉS BELLO 511, LIMACHE, 332294900",
+                 "lotes": "https://lotes-bodega-botiquin-cesfam-limache.netlify.app"},
+}
+for suf, perfil in PERFILES.items():
+    PEN = DIST / "Pictogramas_pendrive"
+    shutil.copytree(ROOT / "instalador", PEN)
+    q = ("?" + urlencode(perfil)).replace("%", "%%") if perfil else ""
+    for f in (PEN / "Instalar Pictogramas.cmd", PEN / "app" / "Abrir Pictogramas.cmd"):
+        t = f.read_bytes().decode("utf-8")
+        assert t.count('set "PERFIL="') == 1, f
+        f.write_bytes(t.replace('set "PERFIL="', 'set "PERFIL=' + q + '"').encode("utf-8"))
+    (PEN / "app" / "Pinguino_Pictogramas.html").write_text(out, encoding="utf-8")
+    (PEN / "VERSION.txt").write_text("Pingüino Pictogramas " + version + (" — " + perfil["est"] if perfil else " — versión genérica") + "\r\n", encoding="utf-8")
+    shutil.make_archive(str(DIST / ("Pictogramas_pendrive" + suf)), "zip", DIST, "Pictogramas_pendrive")
+    shutil.rmtree(PEN)
 print(f"Pingüino Pictogramas {version} → {DIST} (con Pictogramas_pendrive.zip)")
