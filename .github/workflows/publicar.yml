@@ -32,7 +32,7 @@ jobs:
         run: python build.py
       - name: Sintaxis JavaScript
         run: |
-          python -c "import re;h=open('dist/index.html',encoding='utf-8').read();open('app.js','w',encoding='utf-8').write(re.search(r'<script>(.*)</script>',h,re.S).group(1))"
+          python -c "import re;h=open('dist/index.html',encoding='utf-8').read();open('app.js','w',encoding='utf-8').write(';\n'.join(re.findall(r'<script>(.*?)</script>',h,re.S)))"
           node --check app.js && node --check dist/sw.js
       - name: Pruebas en navegador
         run: |
